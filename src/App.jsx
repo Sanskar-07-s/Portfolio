@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useForm, ValidationError } from '@formspree/react';
 import { 
   Terminal, 
   Code, 
@@ -176,6 +177,7 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedCert, setSelectedCert] = useState(null);
   const [certFilter, setCertFilter] = useState('All');
+  const [state, handleSubmit] = useForm('xgoqojoq');
 
   const filteredCerts = certFilter === 'All' 
     ? CERTIFICATES 
@@ -519,31 +521,94 @@ function App() {
                    </div>
 
                    {/* Contact Form */}
-                   <motion.form 
-                      initial={{ opacity: 0, x: 30 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      className="space-y-6 bg-cyan-400/[0.03] p-10 rounded-[2rem] border border-cyan-400/10 backdrop-blur-xl relative"
-                   >
-                      <div className="space-y-2">
-                         <label className="contact-label">YOUR NAME</label>
-                         <input type="text" placeholder="John Doe" className="contact-input" />
-                      </div>
-                      <div className="space-y-2">
-                         <label className="contact-label">YOUR EMAIL</label>
-                         <input type="email" placeholder="john@example.com" className="contact-input" />
-                      </div>
-                      <div className="space-y-2">
-                         <label className="contact-label">YOUR MESSAGE</label>
-                         <textarea placeholder="Tell me about your project..." rows="4" className="contact-input resize-none"></textarea>
-                      </div>
-                      <button type="submit" className="tactical-btn w-full justify-center py-5 text-lg font-bold">
-                         Send Message <ArrowRight size={20} className="ml-2" />
-                      </button>
-                      
-                      {/* Decorative accents */}
-                      <div className="absolute -top-1 -left-1 w-6 h-6 border-t border-l border-cyan-400/20" />
-                      <div className="absolute -bottom-1 -right-1 w-6 h-6 border-b border-r border-cyan-400/20" />
-                   </motion.form>
+                   {state.succeeded ? (
+                      <motion.div 
+                         initial={{ opacity: 0, scale: 0.95 }}
+                         animate={{ opacity: 1, scale: 1 }}
+                         className="space-y-6 bg-cyan-400/[0.03] p-10 rounded-[2rem] border border-cyan-400/20 backdrop-blur-xl relative text-center flex flex-col items-center justify-center min-h-[400px]"
+                      >
+                         <div className="w-16 h-16 bg-cyan-400/10 border border-cyan-400/30 rounded-full flex items-center justify-center mb-6 animate-pulse">
+                            <Bolt className="text-cyan-400" size={32} />
+                         </div>
+                         <h3 className="text-2xl font-mono text-cyan-400 tracking-wider">TRANSMISSION SUCCESSFUL //</h3>
+                         <p className="text-slate-400 text-sm font-mono mt-2 max-w-sm">
+                            Your message has been secure-routed to Sanskar. 
+                            Expect a handshake response shortly.
+                         </p>
+                         
+                         {/* Decorative accents */}
+                         <div className="absolute -top-1 -left-1 w-6 h-6 border-t border-l border-cyan-400/20" />
+                         <div className="absolute -bottom-1 -right-1 w-6 h-6 border-b border-r border-cyan-400/20" />
+                      </motion.div>
+                   ) : (
+                      <motion.form 
+                         onSubmit={handleSubmit}
+                         initial={{ opacity: 0, x: 30 }}
+                         whileInView={{ opacity: 1, x: 0 }}
+                         className="space-y-6 bg-cyan-400/[0.03] p-10 rounded-[2rem] border border-cyan-400/10 backdrop-blur-xl relative"
+                      >
+                         <div className="space-y-2">
+                            <label className="contact-label">YOUR NAME</label>
+                            <input 
+                               type="text" 
+                               name="name" 
+                               placeholder="John Doe" 
+                               className="contact-input" 
+                               required 
+                            />
+                            <ValidationError 
+                               prefix="Name" 
+                               field="name" 
+                               errors={state.errors} 
+                               className="text-red-400 text-xs font-mono block mt-1"
+                            />
+                         </div>
+                         <div className="space-y-2">
+                            <label className="contact-label">YOUR EMAIL</label>
+                            <input 
+                               type="email" 
+                               name="email" 
+                               placeholder="john@example.com" 
+                               className="contact-input" 
+                               required 
+                            />
+                            <ValidationError 
+                               prefix="Email" 
+                               field="email" 
+                               errors={state.errors} 
+                               className="text-red-400 text-xs font-mono block mt-1"
+                            />
+                         </div>
+                         <div className="space-y-2">
+                            <label className="contact-label">YOUR MESSAGE</label>
+                            <textarea 
+                               name="message" 
+                               placeholder="Tell me about your project..." 
+                               rows="4" 
+                               className="contact-input resize-none" 
+                               required 
+                            ></textarea>
+                            <ValidationError 
+                               prefix="Message" 
+                               field="message" 
+                               errors={state.errors} 
+                               className="text-red-400 text-xs font-mono block mt-1"
+                            />
+                         </div>
+                         <button 
+                            type="submit" 
+                            disabled={state.submitting} 
+                            className="tactical-btn w-full justify-center py-5 text-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                         >
+                            {state.submitting ? 'TRANSMITTING...' : 'Send Message'} 
+                            {!state.submitting && <ArrowRight size={20} className="ml-2" />}
+                         </button>
+                         
+                         {/* Decorative accents */}
+                         <div className="absolute -top-1 -left-1 w-6 h-6 border-t border-l border-cyan-400/20" />
+                         <div className="absolute -bottom-1 -right-1 w-6 h-6 border-b border-r border-cyan-400/20" />
+                      </motion.form>
+                   )}
                 </div>
                 
                 <p className="text-slate-500 font-mono text-[10px] tracking-[0.3em] mt-32 text-center uppercase relative z-10 text-white">
